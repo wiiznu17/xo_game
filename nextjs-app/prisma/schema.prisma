@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// Game data model
+model Game {
+  id          String   @id @default(uuid())
+  createdAt   DateTime @default(now())
+  gameType    String   // 'onePlayer' or 'twoPlayer'
+  boardSize   Int      @default(3)
+  status      String   @default("active") // 'active', 'finished'
+  winner      String?  // 'player1', 'player2', 'tie', or null
+  player1Name String   @default("Player 1")
+  player2Name String   @default("Computer")
+  moves       Move[]   // One-to-many relationship with Move model
+  
+  @@index([createdAt])
+}
+
+// Move data model
+model Move {
+  id        String   @id @default(uuid())
+  gameId    String
+  position  Int      // Board position index
+  symbol    String   // 'X' or 'O'
+  moveOrder Int      // Order of moves (1, 2, 3, etc.)
+  timestamp DateTime @default(now())
+  
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([gameId, moveOrder])
+}
